@@ -1,6 +1,6 @@
 ##make the basic rules of stuff
 import numpy  as np
-
+from numpy.typing import NDArray
 """These rules appear in "The Rules and Elements of Go" by James Davies.[6] 
 They assume familiarity with the equipment used to play Go, for which one may refer to § Elements of the game below.
 
@@ -30,31 +30,50 @@ class Board:
         self.available_plays = list(range(size**2)) #indices where we can play
         self.komi = komi #points given to white for playing second
         self.last_turn_was_pass = False #game ends after 2 passes in a row
-        
+        self.game_over = False
+        self.history = {self.cells.tobytes()} #every board position seen so far, for superko (rule 7)
+ 
  
     def play_turn(self,play:int):
+        if self.game_over:
+            raise ValueError("Invalid play, the game is over")
         row = play//self.size
         collumn = play % self.size
         if play not in self.available_plays:
+            return
             raise ValueError(f"Invalid play, the cell ({collumn},{row}) is already full")
  
         captured = self.is_capturing(play,self.turn)
         self.cells[play] = self.turn
         if not captured and self.is_dead(play,self.turn): #prevent suicide
             self.cells[play] = 0
+            return
             raise ValueError(f"Invalid play, the cell ({collumn},{row}) is suicide")
  
         for stone in captured: #remove captured stones
             self.cells[stone] = 0
-            self.available_plays.append(stone)
+ 
+        position = self.cells.tobytes()
+        if position in self.history: #positional superko, undo everything
+            for stone in captured:
+                self.cells[stone] = self.turn*-1
+            self.cells[play] = 0
+            return
+            raise ValueError(f"Invalid play, the cell ({collumn},{row}) repeats a former position")
+        self.history.add(position)
+ 
+        self.available_plays.extend(captured)
         self.available_plays.remove(play)
         self.last_turn_was_pass = False
         self.turn *= -1
-
+ 
  
     def pass_turn(self):
+        if self.game_over:
+            return
+            raise ValueError("Invalid pass, the game is over")
         if self.last_turn_was_pass is True:
-            OVER = True
+            self.game_over = True
         self.last_turn_was_pass = True
         self.turn *= -1
   
@@ -84,7 +103,7 @@ class Board:
                 if self.is_dead(possible_liberty,color,already_visited) is False: #depth first algo to search for life
                     return False
         return True
-
+ 
  
     def is_capturing(self,play:int,color:int)->set:
         """for a given play return the set of enemy stones it captures (empty set if none)"""
@@ -110,7 +129,7 @@ class Board:
                     captured |= group #group now holds every stone of the dead group
         self.cells[play] = 0
         return captured
-
+ 
  
     def explore_empty_region(self,cell:int,region:set,border_colors:set):
         "recursively follow connected empty cells, saving which colors touch the region"
@@ -133,14 +152,14 @@ class Board:
                 self.explore_empty_region(neighbour,region,border_colors)
             elif self.cells[neighbour] != 0:
                 border_colors.add(int(self.cells[neighbour]))
-
+ 
  
     def score(self)->tuple[float,float]:
         """chinese rules, count the stones and then go explore empty regions looking for scoring areas"""
         black = float(np.sum(self.cells == -1))
         white = float(np.sum(self.cells == 1)) + self.komi
         already_counted = set()
-
+ 
         for cell in range(self.size**2):
             if self.cells[cell] == 0 and cell not in already_counted:
                 region:set = set()
@@ -153,4 +172,3 @@ class Board:
                     white += len(region)
                 #if they are both in the set then the region is neutral and there are no points
         return black,white
- 
