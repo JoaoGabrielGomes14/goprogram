@@ -88,32 +88,5 @@ def parse_moves(line:str)->list:
             plays.append((who, row*19 + collumn)) 
     return plays
 
-def run_game(text:str):
-    analize = parse_text(text)             
-    size = analize["SZ"]
-    komi = analize["KM"]
 
-    board = Board(size=size,komi=komi)
-    plays = analize["plays"]
-
-    for player,move in plays:
-        if player in ("AB","AW") and move is not None:   
-            board.cells[move] = -1 if player == "AB" else 1
-            board.available_plays.remove(move)
-    board.history = {board.cells.tobytes()}
-
-    for player,move in plays:
-        if player in ("AB","AW"):           
-            continue
-        if player == "B":
-            board.turn = -1
-        elif player == "W":
-            board.turn = 1
-        if move is None:
-            board.pass_turn()
-        else:
-            board.play_turn(move)
-                                         
-    print(board.cells)
-    print(board.score())
 
