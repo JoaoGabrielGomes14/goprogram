@@ -64,4 +64,4 @@ def make_shards(folder: str, output: str, games_per_shard: int = 3000, max_shard
 
 
 if __name__ == "__main__":
-    make_shards(TRAINING_DATA, OUTPUT, max_shards=2)
+    make_shards(TRAINING_DATA, OUTPUT, max_shards=0)

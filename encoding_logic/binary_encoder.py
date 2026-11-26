@@ -4,7 +4,7 @@
 # one plane is my stones other is enemy stones 
 #9 bits needed for the played move, add padding to make a total of 92 bytes
 #should be a numpy array so it can decode and shufle fast
-from goprogram import Board
+from go_logic.goprogram import Board
 import numpy as np
 from numpy.typing import NDArray
 from encoding_logic.sfg_decoder import parse_text
