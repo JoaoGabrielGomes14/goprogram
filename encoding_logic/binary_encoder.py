@@ -25,7 +25,7 @@ def encode_position(cells: NDArray[np.int8], turn: int, move: int, won: int) -> 
     bits[732]     = (turn == -1)
     return np.packbits(bits)
 
-
+#text of the sgf
 def encode_game(game: str) -> NDArray[np.uint8]:
     """replay one game and give the encoded position"""
     empty: NDArray[np.uint8] = np.zeros((0, 92), dtype=np.uint8)
