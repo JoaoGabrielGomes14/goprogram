@@ -1,6 +1,6 @@
 import os
 from encoding_logic.sfg_decoder import parse_text
-from goprogram import Board
+from go_logic.goprogram import Board
 folder = "training_data/sgf/test/0000"
 def test_import_files(folder:str)->None:
     """try to see if you can enter the folder and run games"""

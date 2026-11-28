@@ -4,7 +4,7 @@
 # one plane is my stones other is enemy stones 
 #9 bits needed for the played move, add padding to make a total of 92 bytes
 #should be a numpy array so it can decode and shufle fast
-from goprogram import Board
+from go_logic.goprogram import Board
 import numpy as np
 from numpy.typing import NDArray
 from encoding_logic.sfg_decoder import parse_text
@@ -25,7 +25,7 @@ def encode_position(cells: NDArray[np.int8], turn: int, move: int, won: int) -> 
     bits[732]     = (turn == -1)
     return np.packbits(bits)
 
-
+#text of the sgf
 def encode_game(game: str) -> NDArray[np.uint8]:
     """replay one game and give the encoded position"""
     empty: NDArray[np.uint8] = np.zeros((0, 92), dtype=np.uint8)

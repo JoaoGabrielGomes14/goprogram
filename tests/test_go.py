@@ -4,7 +4,7 @@ import random
 import numpy as np
 
 
-from goprogram import Board
+from go_logic.goprogram import Board
 
 NUMBER_OF_GAMES = 1000
 komi = 7.5

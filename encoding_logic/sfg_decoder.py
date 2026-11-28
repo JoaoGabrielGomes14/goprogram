@@ -1,5 +1,5 @@
 ##read sgf game records and turn them into plays
-from goprogram import Board
+from go_logic.goprogram import Board
 
 """(;
 SZ[19]  size
