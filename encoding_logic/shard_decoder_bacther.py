@@ -27,7 +27,7 @@ def decode_batch(position: NDArray[np.uint8]) -> tuple[torch.Tensor, torch.Tenso
     return torch.from_numpy(planes),torch.from_numpy(moves),torch.from_numpy(won)
 
 
-def batch_yielder(folder: str,batch_size: int = 256,rng: np.random.Generator | None = None,):
+def batch_yielder(folder: str,batch_size: int = 256,rng: np.random.Generator | None = np.random.default_rng(0)):
     """give batches until end of epoch"""
     shards = sorted(os.path.join(folder, name) for name in os.listdir(folder))
 
