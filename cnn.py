@@ -9,12 +9,12 @@ class CNN(nn.Module):
         self.conv2 = nn.Conv2d(64,64,kernel_size=3,padding=1)
         self.conv3 = nn.Conv2d(64,64,kernel_size=3,padding=1)
         self.conv4 = nn.Conv2d(64,64,kernel_size=3,padding=1)
-        self.out = nn.Linear(64 * 19 * 19,362)
+        self.out = nn.Conv2d(64,1,kernel_size=1)
         
     def forward(self,x):
-        X = F.relu(self.conv1(x))
-        X = F.relu(self.conv2(X))
-        X = F.relu(self.conv3(X))
-        X = F.relu(self.conv4(X))
-        X = X.flatten(1)
-        return self.out(X)
+        x = F.relu(self.conv1(x))
+        x = F.relu(self.conv2(x))
+        x = F.relu(self.conv3(x))
+        x = F.relu(self.conv4(x))
+      
+        return self.out(x).flatten(1)
