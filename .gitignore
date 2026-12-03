@@ -98,4 +98,4 @@ marimo/_lsp/
 __marimo__/
 .streamlit/secrets.toml
 training_data/
-epoche number: 
+epoche number : 

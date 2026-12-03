@@ -23,7 +23,7 @@ These rules rely on common sense to make notions such as "connected group" and "
  What is here called a "solidly connected group of stones" is also called a chain."""
 
 class Board:
-    def __init__(self,size:int,komi:float=0.5):
+    def __init__(self,size:int = 19,komi:float=0.5):
         self.size = size
         self.cells = np.zeros(size**2,dtype=np.int8)
         self.turn = -1 #make -1 for black 1 for white
