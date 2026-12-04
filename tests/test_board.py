@@ -94,3 +94,15 @@ def test_colors_alternate_over_several_moves():
         assert board.cells[move] == expected
  
     assert board.turn == BLACK 
+
+
+def test_illegal_move_not_affect_history():
+    board = Board()
+    board.play_turn(50)
+    history = board.history
+    available_plays = board.available_plays
+
+    board.play_turn(50)
+    assert history == board.history
+    assert available_plays == board.available_plays
+
