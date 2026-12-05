@@ -31,6 +31,7 @@ class Board:
         self.komi = komi #points given to white for playing second
         self.last_turn_was_pass = False #game ends after 2 passes in a row
         self.game_over = False
+        self.ko_point = None #cell where the next player can't play because of ko, None if there is none
         self.history = {self.cells.tobytes()} #every board position seen so far, for superko (rule 7)
  
  
@@ -61,6 +62,7 @@ class Board:
             return
             raise ValueError(f"Invalid play, the cell ({collumn},{row}) repeats a former position")
         self.history.add(position)
+        self.ko_point = self.find_ko_point(play,captured)
  
         self.available_plays.extend(captured)
         self.available_plays.remove(play)
@@ -72,12 +74,41 @@ class Board:
         if self.game_over:
             return
             raise ValueError("Invalid pass, the game is over")
+        self.ko_point = None
         if self.last_turn_was_pass is True:
             self.game_over = True
         self.last_turn_was_pass = True
         self.turn *= -1
   
  
+    def find_ko_point(self,play:int,captured:set):
+        """simple ko: a lone stone captured exactly one stone and now has only one liberty"""
+        if len(captured) != 1:
+            return None
+        row = play // self.size
+        collumn = play % self.size
+        neighbours = []
+        if row < self.size - 1:
+            neighbours.append(play+self.size)
+        if row > 0:
+            neighbours.append(play-self.size)
+        if collumn < self.size - 1:
+            neighbours.append(play+1)
+        if collumn > 0:
+            neighbours.append(play-1)
+
+        friends = 0
+        empty = 0
+        for neighbour in neighbours:
+            if self.cells[neighbour] == self.turn:
+                friends += 1
+            elif self.cells[neighbour] == 0:
+                empty += 1
+        if friends == 0 and empty == 1:
+            return list(captured)[0]
+        return None
+
+
     def is_dead(self,cell:int,color:int,already_visited=None)->bool:
         "recursively try to follow the group until dead end or liberty found"
         if already_visited is None:
@@ -172,4 +203,3 @@ class Board:
                     white += len(region)
                 #if they are both in the set then the region is neutral and there are no points
         return black,white
-        
