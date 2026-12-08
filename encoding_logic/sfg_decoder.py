@@ -1,7 +1,7 @@
 ##read sgf game records and turn them into plays
 from go_logic.goprogram import Board
 
-"""(;
+"""(tttt;
 SZ[19]  size
 WR[6d]  rank of white player
 BR[9d]  rank of black player
