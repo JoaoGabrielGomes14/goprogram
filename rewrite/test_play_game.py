@@ -86,3 +86,13 @@ def test_no_result_black_wins_by_counting():
 def test_no_result_white_wins_by_counting():
     game = make_game(handycap=[],moves=[361,180],winner=2,komi=5)
     assert game.winner == 1
+
+
+def test_ko_point():
+    game = make_game(handycap=[],moves=[1,0,360,20,359,38,19,100])
+    for move_number in range(7):
+        game.play_move()
+    assert game.board[0][0] == 0
+    assert game.ko_point == 0
+    game.play_move()
+    assert game.ko_point == 361

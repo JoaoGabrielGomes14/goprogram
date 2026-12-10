@@ -4,6 +4,7 @@ import numpy as np
 
 PASS = 361
 NO_MORE_MOVES = 362
+NO_KO = 361
 
 
 class PlayGame():
@@ -24,6 +25,7 @@ class PlayGame():
         self.history = [361,361,361,361,361,361,361,361,361,361] #all no moves at the start
         self.board = np.zeros((19,19),dtype=np.int8)
         self.turn = -1 #black
+        self.ko_point = NO_KO
         self.apply_handycap()
 
 
@@ -67,17 +69,21 @@ class PlayGame():
                 history=np.array(self.history[-10:],dtype=np.uint16),
                 next_play=np.uint16(next_play),
                 winner=np.int8(self.winner),
-                player=np.int8(self.turn)
+                player=np.int8(self.turn),
+                ko=np.uint16(self.ko_point)
                 )
 
 
     def play_move(self) -> BasicPosition:
         """play the next move of the game and give the position after it"""
         move = self.moves[self.current_move_index]
+        self.ko_point = NO_KO #a ko only lasts one turn
         if move != PASS:
             row,collumn = self.convert_move_into_grid_form(move)
             self.board[row][collumn] = self.turn
-            self.remove_dead_enemies(row,collumn)
+            captured = self.remove_dead_enemies(row,collumn)
+            if len(captured) == 1:
+                self.find_ko_point(row,collumn,captured[0])
 
         self.history.append(move)
         self.turn = self.turn * -1
@@ -86,8 +92,9 @@ class PlayGame():
 
 
     def remove_dead_enemies(self,row,collumn):
-        """after a stone is placed at row,collumn, take off the enemy groups next to it with no liberties"""
+        """after a stone is placed at row,collumn, take off the enemy groups next to it with no liberties, and give back the stones taken"""
         enemy = self.turn * -1
+        captured = []
         for neighbour_row,neighbour_collumn in self.neighbours(row,collumn):
             if self.board[neighbour_row][neighbour_collumn] == enemy:
                 group = set()
@@ -96,6 +103,18 @@ class PlayGame():
                 if len(liberties) == 0:
                     for stone_row,stone_collumn in group:
                         self.board[stone_row][stone_collumn] = 0
+                        captured.append((stone_row,stone_collumn))
+        return captured
+
+
+    def find_ko_point(self,row,collumn,captured_stone):
+        """if the stone at row,collumn is alone and its only liberty is the stone it just captured, that point is the ko"""
+        group = set()
+        liberties = set()
+        self.explore_group(row,collumn,group,liberties)
+        if len(group) == 1 and len(liberties) == 1:
+            captured_row,captured_collumn = captured_stone
+            self.ko_point = captured_row * 19 + captured_collumn
 
 
     def explore_group(self,row,collumn,group,liberties):

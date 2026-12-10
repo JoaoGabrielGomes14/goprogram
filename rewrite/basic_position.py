@@ -10,10 +10,7 @@ class BasicPosition():
     next_play: np.uint16
     winner: np.int8
     player: np.int8 #-1 for black to play , that is, the pieces with -1, or 1 for white pieces 1
-    @property
-    def ko(self):
-        ko = self.history[-1]
-
+    ko: np.uint16 #place where player cant play this turn,
         
 
         
