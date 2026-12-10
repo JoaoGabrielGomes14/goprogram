@@ -21,19 +21,21 @@ def read_sgf(path:Path)->SGFGame | None: #returns None if its not a viable game
                 return None
         
         if line[:2] == "HA":
-            handycap = line[3]
-            try:
-                handycap = int(handycap)
-                game_handycap = handycap
-            except TypeError:
-                game_handycap = 0
+            if len(line) > 3:
+                handycap = line[3]
+                try:
+                    handycap = int(handycap)
+                    game_handycap = handycap
+                except ValueError:
+                    game_handycap = 0
 
         if line[:2] == "RE":
-            result = line[3]
-            if result == "B":
-                game_result = 0
-            elif result == "W":
-                game_result = 1
+            if len(line) > 3:
+                result = line[3]
+                if result == "B":
+                    game_result = 0
+                elif result == "W":
+                    game_result = 1
 
         
         if line[:2] == "KM":
@@ -43,7 +45,10 @@ def read_sgf(path:Path)->SGFGame | None: #returns None if its not a viable game
                     break
                 komi += line[position_in_line]
             if komi != "":
-                game_komi = float(komi)
+                try:
+                    game_komi = float(komi)
+                except ValueError:
+                    game_komi = None
             else:
                 game_komi = 0
 
@@ -61,15 +66,15 @@ def read_sgf(path:Path)->SGFGame | None: #returns None if its not a viable game
                         letters += line[position_in_line]
                         position_in_line += 1
                     if property_name == "AB":
-                        game_handycap_moves.append(letters_to_point(letters))
+                        if letters_to_point(letters) != 361:
+                            game_handycap_moves.append(letters_to_point(letters))
                     elif property_name == "B" or property_name == "W":
                         game_moves.append(letters_to_point(letters))
                     property_name = ""
                 elif character != ";":
                     property_name += character
                 position_in_line += 1 
-
-    if game_result is None or game_komi is None:
+    if game_result is None or game_komi is None or game_moves == []:
         return None
             
     return SGFGame(winner=np.uint8(game_result),komi=np.float16(game_komi),handycap=game_handycap_moves,moves=game_moves)       
@@ -95,7 +100,6 @@ def letters_to_point(letters: str) -> np.uint16:
     collumn = letter_to_number(letters[0])
     row = letter_to_number(letters[1])
     return np.uint16(row * 19 + collumn)
-
 
 
 

@@ -8,11 +8,12 @@ def main(folder:str,max_games:int):
     folderpath = Path(folder)
     seen_games = 0 
     errors = 0
-
+    start = 5000
+    total_positions = 0
     for path in folderpath.rglob("*.sgf"):
         if seen_games >=max_games:
             print(errors)
-            return 0
+            return errors,total_positions
         seen_games+=1
         game_text = read_sgf(path)
         if game_text is None:
@@ -30,8 +31,23 @@ def main(folder:str,max_games:int):
             basic_position = playable_game.play_move()
         #    print(basic_position.next_play)
             current_move+=1
+            total_positions += 1
         #print(basic_position.board)
+        if start % 5000 == 0:
+            print(basic_position.winner)
+            print(f"total games seen {start -5000}")
+            print(f"total positions: {total_positions} \n")
+        start +=1
     
+    return errors,total_positions
+
 
 if __name__ == "__main__":
-    main(folder="/home/joao/Desktop/go-engine/training_data/sgf/test/",max_games=5000)
+    max_games = 100000000000 
+    errors ,total_positions= main(folder="/home/joao/Desktop/go-engine/training_data/sgf/",max_games=max_games)
+    if errors is not None:
+        percentage_errors = (errors / max_games) * 100
+    else:
+        percentage_errors = -1
+    print(f"There was a total of {errors} errors in a total of {max_games} games with a ratio of {percentage_errors}% errors, \n There is a total of {total_positions} different positions")
+
