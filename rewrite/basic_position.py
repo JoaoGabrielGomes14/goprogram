@@ -2,6 +2,7 @@ import numpy as np
 from numpy.typing import NDArray
 from dataclasses import dataclass
 
+
 @dataclass(frozen=True,slots=True,kw_only=True)
 class BasicPosition():
     board: NDArray

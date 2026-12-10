@@ -2,7 +2,6 @@
 from go_logic.goprogram import Board 
 import numpy as np
 from numpy.typing import NDArray
-from encoding_logic.encode_position import Position
 #first i probably need to make an object that inspects one singular position, lets not complicated the board further :wq
 """
 @dataclass(slots=True,kw_only=True)
