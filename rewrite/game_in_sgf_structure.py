@@ -12,8 +12,6 @@ class SGFGame():
         if self.winner != np.uint8(0) and self.winner != np.uint8(1) and self.winner != np.uint(2):
             raise ValueError(f"winner must be eitehr 0 for black, 1 for white or 2 for not said, cant be {self.winner}")
 
-        if self.komi < 0:
-            raise ValueError(f"komi must be 0 or positive cant be {self.komi}")
         
         if self.moves == []:
             raise ValueError("moves cant be empty")

@@ -5,7 +5,7 @@ from pathlib import Path
 TEMPORARY_FILE =Path("/home/joao/Desktop/go-engine/training_data/sgf/test/0000/00000000.sgf")
 
 def read_sgf(path:Path)->SGFGame | None: #returns None if its not a viable game 
-    with open(path,"r") as file:
+    with open(path,"r",encoding="latin-1") as file:
         file_text = file.read()
 
     file_text = file_text.split("\n")
