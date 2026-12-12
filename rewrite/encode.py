@@ -1,7 +1,3 @@
-from rewrite.featured_position import FeaturedPosition
-from numpy.typing import NDArray
-import numpy as np
-
 
 from rewrite.featured_position import FeaturedPosition
 from numpy.typing import NDArray
