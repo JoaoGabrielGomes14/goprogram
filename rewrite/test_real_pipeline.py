@@ -36,7 +36,7 @@ def main(folder:str,max_games:int):
         if start % 5000 == 0:
             print(basic_position.winner)
             print(f"total games seen {start -5000}")
-            print(f"total positions: {total_positions} \n")
+            print(f"total positions: {total_positions}")
         start +=1
     
     return errors,total_positions
