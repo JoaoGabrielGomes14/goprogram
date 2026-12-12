@@ -1,10 +1,10 @@
-from rewrite.read_sgf import read_sgf
-from rewrite.game_in_sgf_structure import SGFGame
-from rewrite.basic_position import BasicPosition
-from rewrite.play_game import PlayGame
+from read_sgf import read_sgf
+from game_in_sgf_structure import SGFGame
+from basic_position import BasicPosition
+from play_game import PlayGame
 from pathlib import Path
-from rewrite.featured_position import FeaturedPosition
-from rewrite.make_feature_planes import make_feature_planes
+from featured_position import FeaturedPosition
+from make_feature_planes import make_feature_planes
 
 
 def main(folder:str,max_games:int):

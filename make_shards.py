@@ -1,8 +1,8 @@
 import numpy as np
-from rewrite.play_game import PlayGame
-from rewrite.game_in_sgf_structure import SGFGame
-from rewrite.make_feature_planes import make_feature_planes
-from rewrite.encode import encode_into_binary
+from play_game import PlayGame
+from game_in_sgf_structure import SGFGame
+from make_feature_planes import make_feature_planes
+from encode import encode_into_binary
 from pathlib import Path
 
 NO_MORE_MOVES = np.uint16(362)

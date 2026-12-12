@@ -1,5 +1,5 @@
-from rewrite.play_game import PlayGame
-from rewrite.game_in_sgf_structure import SGFGame
+from play_game import PlayGame
+from game_in_sgf_structure import SGFGame
 import numpy as np
 
 

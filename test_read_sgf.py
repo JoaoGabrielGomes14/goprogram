@@ -1,9 +1,9 @@
-from rewrite.game_in_sgf_structure import SGFGame
-from rewrite.read_sgf import read_sgf
+from game_in_sgf_structure import SGFGame
+from read_sgf import read_sgf
 import pytest
 import numpy as np
 
-from rewrite.read_sgf import read_sgf
+
 
 
 def write_sgf(folder, text):

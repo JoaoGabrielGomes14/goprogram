@@ -1,5 +1,5 @@
-from rewrite.game_in_sgf_structure import SGFGame
-from rewrite.basic_position import BasicPosition
+from game_in_sgf_structure import SGFGame
+from basic_position import BasicPosition
 import numpy as np
 
 PASS = 361

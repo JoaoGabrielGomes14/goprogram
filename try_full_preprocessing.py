@@ -1,4 +1,4 @@
-from rewrite.preprocessing import Preprocessor
+from preprocessing import Preprocessor
 import time
 from pathlib import Path
 import numpy as np

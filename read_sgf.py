@@ -1,4 +1,4 @@
-from rewrite.game_in_sgf_structure import SGFGame
+from game_in_sgf_structure import SGFGame
 import numpy as np
 from pathlib import Path
 

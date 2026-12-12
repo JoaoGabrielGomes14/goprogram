@@ -1,5 +1,5 @@
 import pytest
-from rewrite.game_in_sgf_structure import SGFGame
+from game_in_sgf_structure import SGFGame
 import numpy as np
 winner = np.uint8(0)
 komi = np.float16(0.5)
