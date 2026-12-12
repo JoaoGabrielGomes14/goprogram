@@ -52,3 +52,18 @@ def decode_batch(rows:NDArray)->tuple[NDArray,NDArray,NDArray]:
     return planes,next_move,won
 
 
+
+
+
+def batch_yielder(shard_paths:list[Path],batch_size:int,seed:int):
+    random_generator = np.random.default_rng(seed)
+    shard_order = random_generator.permutation(len(shard_paths))
+
+    for shard_index in shard_order:
+        shard = np.load(shard_paths[shard_index])
+        row_order = random_generator.permutation(len(shard))
+
+        for start in range(0,len(shard) - batch_size + 1,batch_size):
+            rows = shard[row_order[start:start + batch_size]]
+            planes,next_move,won = decode_batch(rows)
+            yield planes,next_move,won
