@@ -2,6 +2,7 @@ from rewrite.basic_position import BasicPosition
 from rewrite.featured_position import FeaturedPosition
 import numpy as np
 from numpy.typing import NDArray
+from numba import njit
 
 def make_feature_planes(basic_position:BasicPosition) ->FeaturedPosition:
     board = basic_position.board
@@ -88,43 +89,65 @@ def make_feature_planes(basic_position:BasicPosition) ->FeaturedPosition:
 
 
 
+ROW_CHANGES = np.array([1,-1,0,0],dtype=np.int64)
+COLLUMN_CHANGES = np.array([0,0,1,-1],dtype=np.int64)
+
+@njit(cache=True)
 def count_liberties(board:NDArray,player:np.int8)->NDArray[np.uint8]:
     result = np.zeros((19,19),dtype=np.uint8)
-    visited = set()
-    directions = [(1,0),(-1,0),(0,1),(0,-1)]
+    visited = np.zeros((19,19),dtype=np.bool_)
+    stack_rows = np.zeros(361,dtype=np.int64)
+    stack_collumns = np.zeros(361,dtype=np.int64)
+    group_rows = np.zeros(361,dtype=np.int64)
+    group_collumns = np.zeros(361,dtype=np.int64)
 
     for row in range(19):
         for collumn in range(19):
             if board[row][collumn] != player:
                 continue
-            if (row,collumn) in visited:
+            if visited[row][collumn]:
                 continue
 
-            group = set()
-            liberties = set()
-            to_explore = [(row,collumn)]
-            group.add((row,collumn))
-            while len(to_explore) > 0:
-                current_row,current_collumn = to_explore.pop()
-                for row_change,collumn_change in directions:
-                    neighbour_row = current_row + row_change
-                    neighbour_collumn = current_collumn + collumn_change
+            is_liberty = np.zeros((19,19),dtype=np.bool_)
+            liberty_count = 0
+            stack_size = 0
+            group_size = 0
+
+            visited[row][collumn] = True
+            stack_rows[stack_size] = row
+            stack_collumns[stack_size] = collumn
+            stack_size += 1
+
+            while stack_size > 0:
+                stack_size -= 1
+                current_row = stack_rows[stack_size]
+                current_collumn = stack_collumns[stack_size]
+                group_rows[group_size] = current_row
+                group_collumns[group_size] = current_collumn
+                group_size += 1
+
+                for direction in range(4):
+                    neighbour_row = current_row + ROW_CHANGES[direction]
+                    neighbour_collumn = current_collumn + COLLUMN_CHANGES[direction]
                     if neighbour_row < 0 or neighbour_row > 18 or neighbour_collumn < 0 or neighbour_collumn > 18:
                         continue
                     if board[neighbour_row][neighbour_collumn] == 0:
-                        liberties.add((neighbour_row,neighbour_collumn))
-                    elif board[neighbour_row][neighbour_collumn] == player and (neighbour_row,neighbour_collumn) not in group:
-                        group.add((neighbour_row,neighbour_collumn))
-                        to_explore.append((neighbour_row,neighbour_collumn))
+                        if not is_liberty[neighbour_row][neighbour_collumn]:
+                            is_liberty[neighbour_row][neighbour_collumn] = True
+                            liberty_count += 1
+                    elif board[neighbour_row][neighbour_collumn] == player and not visited[neighbour_row][neighbour_collumn]:
+                        visited[neighbour_row][neighbour_collumn] = True
+                        stack_rows[stack_size] = neighbour_row
+                        stack_collumns[stack_size] = neighbour_collumn
+                        stack_size += 1
 
-            for stone_row,stone_collumn in group:
-                visited.add((stone_row,stone_collumn))
-                result[stone_row][stone_collumn] = len(liberties)
+            for stone_number in range(group_size):
+                result[group_rows[stone_number]][group_collumns[stone_number]] = liberty_count
 
     return result
    
 
-
+@njit(cache=True)
 def find_eyes(board:NDArray,player:np.int8) -> NDArray[np.uint8]:
     stones = (board == player).astype(np.uint8)
     directions = [(1,0),(-1,0),(0,1),(0,-1)]
@@ -155,7 +178,7 @@ def find_eyes(board:NDArray,player:np.int8) -> NDArray[np.uint8]:
                 
 
 
-
+@njit(cache=True)
 def find_connection(board:NDArray,player:np.int8)->NDArray:
     my_stones = (board == player).astype(np.uint8)
     result = np.zeros((19,19),dtype=np.uint8)
@@ -185,7 +208,7 @@ def find_connection(board:NDArray,player:np.int8)->NDArray:
     return result
 
 
-
+@njit(cache=True)
 def find_legal_moves(board:NDArray,player:np.int8,ko_point:np.uint16,my_liberties:NDArray,enemy_liberties:NDArray) -> NDArray[np.uint8]:
     directions = [(1,0),(-1,0),(0,1),(0,-1)]
     result = np.zeros((19,19),dtype=np.uint8)
@@ -216,6 +239,7 @@ def find_legal_moves(board:NDArray,player:np.int8,ko_point:np.uint16,my_libertie
     return result
 
 
+@njit(cache=True)
 def find_save_atari(board:NDArray,player:np.int8,my_liberties:NDArray) -> NDArray[np.uint8]:
     directions = [(1,0),(-1,0),(0,1),(0,-1)]
     result = np.zeros((19,19),dtype=np.uint8)

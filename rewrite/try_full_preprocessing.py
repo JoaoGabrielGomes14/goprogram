@@ -5,14 +5,15 @@ import numpy as np
 
 INPUT_PATH = Path("/home/joao/Desktop/go-engine/training_data/sgf/train/")
 OUTPUT_PATH = Path("/home/joao/Desktop/go-engine/training_data/encoded/")
-MAX_GAMES_PER_SHARD = 2000
-TEST_AMOUNT_GAMES = 400
+MAX_GAMES_PER_SHARD = 1000
+AMOUNT_GAMES = 1000000000
+WORKER_PROCESSES = 12
 
 def main():
     start_time = time.perf_counter()
     
     print("Starting to preprocess")
-    preprocessor = Preprocessor(INPUT_PATH,OUTPUT_PATH,MAX_GAMES_PER_SHARD,TEST_AMOUNT_GAMES)
+    preprocessor = Preprocessor(INPUT_PATH,OUTPUT_PATH,MAX_GAMES_PER_SHARD,AMOUNT_GAMES,WORKER_PROCESSES)
     preprocessor.write_all_shards()
 
     end_time = time.perf_counter()
