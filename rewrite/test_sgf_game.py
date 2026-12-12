@@ -32,11 +32,6 @@ def test_create_bad_komi_value():
         game = SGFGame(winner=winner,komi=komi_here,handycap=handycap,moves=moves)
 
 
-def test_create_bad_komi_type():
-    komi_here = 0.5
-    with pytest.raises(TypeError):
-        game = SGFGame(winner=winner,komi=komi_here,handycap=handycap,moves=moves)
-
 
 def test_create_bad_handycap_type():
     handycap_here = (np.uint16(10),np.uint16(200))

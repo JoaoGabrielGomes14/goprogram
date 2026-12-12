@@ -11,6 +11,6 @@ class BasicPosition():
     winner: np.int8
     player: np.int8 #-1 for black to play , that is, the pieces with -1, or 1 for white pieces 1
     ko: np.uint16 #place where player cant play this turn,
-        
+    komi: np.float16        
 
         

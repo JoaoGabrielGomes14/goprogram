@@ -3,6 +3,9 @@ from rewrite.game_in_sgf_structure import SGFGame
 from rewrite.basic_position import BasicPosition
 from rewrite.play_game import PlayGame
 from pathlib import Path
+from rewrite.featured_position import FeaturedPosition
+from rewrite.make_feature_planes import make_feature_planes
+
 
 def main(folder:str,max_games:int):
     folderpath = Path(folder)
@@ -38,7 +41,19 @@ def main(folder:str,max_games:int):
             print(f"total games seen {start -5000}")
             print(f"total positions: {total_positions}")
         start +=1
-    
+        
+        
+        #test featured positions
+        featured_position = make_feature_planes(basic_position)
+        if start % 10000 == 0:
+             
+            print(f"{featured_position.player}  this is a featured position player")
+
+
+
+
+
+
     return errors,total_positions
 
 

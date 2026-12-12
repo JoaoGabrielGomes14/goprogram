@@ -70,7 +70,8 @@ class PlayGame():
                 next_play=np.uint16(next_play),
                 winner=np.int8(self.winner),
                 player=np.int8(self.turn),
-                ko=np.uint16(self.ko_point)
+                ko=np.uint16(self.ko_point),
+                komi=np.float16(self.komi)
                 )
 
 
