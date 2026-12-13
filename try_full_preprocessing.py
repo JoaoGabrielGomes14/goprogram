@@ -3,8 +3,8 @@ import time
 from pathlib import Path
 import numpy as np
 
-INPUT_PATH = Path("/home/joao/Desktop/go-engine/training_data/sgf/train/")
-OUTPUT_PATH = Path("/home/joao/Desktop/go-engine/training_data/encoded/")
+INPUT_PATH = Path("/home/joao/Desktop/go-engine/training_data/sgf/test/")
+OUTPUT_PATH = Path("/home/joao/Desktop/go-engine/training_data/encoded_test/")
 MAX_GAMES_PER_SHARD = 1000
 AMOUNT_GAMES = 1000000000
 WORKER_PROCESSES = 12
