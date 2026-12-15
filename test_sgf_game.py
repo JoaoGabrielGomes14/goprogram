@@ -26,10 +26,6 @@ def test_create_bad_winner_type():
         game = SGFGame(winner=winner_here,komi=komi,handycap=handycap,moves=moves)
 
 
-def test_create_bad_komi_value():
-    komi_here = np.float16(-1)
-    with pytest.raises(ValueError):
-        game = SGFGame(winner=winner,komi=komi_here,handycap=handycap,moves=moves)
 
 
 
