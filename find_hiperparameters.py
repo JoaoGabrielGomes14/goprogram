@@ -128,14 +128,14 @@ torch.save(network.state_dict(),"cnn_10x128_10000_batches.pt") #if im testing, d
 
 # %%
 
-def load_state():
-    network = CNN()
-    network .load_state_dict(torch.load("cnn_10x128_long_run.pt",map_location="cuda"))
+def load_state(location,model=CNN()):
+    network = model
+    network .load_state_dict(torch.load(location,map_location="cuda"))
     network = network.to("cuda")
     network.eval()
     return network
 
-network = load_state() #if i want to get the done weights
+network = load_state("cnn_10x128_long_run.pt") #if i want to get the done weights
 
 # %%
 policy_loss_list_val = []
