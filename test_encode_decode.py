@@ -1,8 +1,9 @@
 
+
 from basic_position import BasicPosition
 from make_feature_planes import make_feature_planes
 from encode import encode_into_binary
-from decode_bits import decode_batch
+from decode_bits import decode_batch,batch_yielder
 import numpy as np
 import pytest
 
@@ -91,3 +92,35 @@ def test_batch_keeps_each_position():
     assert np.all(planes[0][34] == 0)
     assert np.all(planes[1][34] == 1)
     assert np.array_equal(planes[1][0:34],expected_planes(second_position))
+
+def write_fake_shards(folder,amount_shards,rows_per_shard):
+    shard_paths = []
+    row_number = 0
+    for shard_number in range(amount_shards):
+        shard = np.zeros((rows_per_shard,1541),dtype=np.uint8)
+        for row_in_shard in range(rows_per_shard):
+            shard[row_in_shard][1538:1540] = np.array([row_number],dtype=np.uint16).view(np.uint8)
+            row_number += 1
+        shard_path = folder / f"shard_{shard_number:04d}.npy"
+        np.save(shard_path,shard)
+        shard_paths.append(shard_path)
+    return shard_paths
+
+
+def test_batch_yielder_gives_every_row_once(tmp_path):
+    #the next move of each fake row is its row number, so every number must come out exactly once
+    shard_paths = write_fake_shards(tmp_path,3,8)
+    seen_rows = []
+    for planes,next_move,won in batch_yielder(shard_paths,4,67,2):
+        for position_number in range(len(next_move)):
+            seen_rows.append(int(next_move[position_number]))
+    assert len(seen_rows) == 24
+    for row_number in range(24):
+        assert seen_rows.count(row_number) == 1
+
+
+def test_batch_yielder_batches_are_full(tmp_path):
+    shard_paths = write_fake_shards(tmp_path,3,8)
+    for planes,next_move,won in batch_yielder(shard_paths,4,67,2):
+        assert planes.shape == (4,36,19,19)
+        assert len(next_move) == 4

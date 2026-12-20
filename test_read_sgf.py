@@ -38,3 +38,39 @@ def test_read_wrong_size(tmp_path):
 
 
 
+def test_read_unknown_komi(tmp_path):
+    path = write_sgf(tmp_path, "(;\nSZ[19]\nKM[?]\nRE[W+R]\n;B[pd];W[dd]\n)")
+    assert read_sgf(path) is None
+
+
+def test_read_result_line_too_short(tmp_path):
+    path = write_sgf(tmp_path, "(;\nSZ[19]\nKM[6.5]\nRE[\n;B[pd];W[dd]\n)")
+    assert read_sgf(path) is None
+
+
+def test_read_handycap_with_space(tmp_path):
+    path = write_sgf(tmp_path, "(;\nSZ[19]\nHA[ ]\nKM[6.5]\nRE[W+R]\n;B[pd];W[dd]\n)")
+    game = read_sgf(path)
+    assert game is not None
+
+
+def test_read_empty_handycap_stone_is_ignored(tmp_path):
+    path = write_sgf(tmp_path, "(;\nSZ[19]\nKM[6.5]\nRE[W+R]\n;AB[];B[pd];W[dd]\n)")
+    game = read_sgf(path)
+    assert game is not None
+    assert game.handycap == []
+
+
+def test_read_negative_komi(tmp_path):
+    path = write_sgf(tmp_path, "(;\nSZ[19]\nKM[-4.5]\nRE[B+R]\n;B[pd];W[dd]\n)")
+    game = read_sgf(path)
+    assert game is not None
+    assert game.komi == -4.5
+
+
+def test_read_game_without_moves(tmp_path):
+    path = write_sgf(tmp_path, "(;\nSZ[19]\nKM[6.5]\nRE[W+R]\n)")
+    assert read_sgf(path) is None
+
+
+
