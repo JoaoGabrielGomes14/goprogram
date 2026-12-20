@@ -8,11 +8,11 @@ class Arena():
     def __init__(self,player_one:PlayerNoSearch,player_two:PlayerNoSearch): #for now only exist with no seach, after either make them inhereti or just | 
         self.p1 = player_one
         self.p2 = player_two
-        self.board = Board(handycap=[],max_moves=500,komi=7.5)
+        self.board = Board(handycap=[],max_moves=500,komi=5.5)
 
 
     def start_game(self,is_player_one_black:bool):
-        self.board = Board(handycap=[],max_moves=500,komi=7.5)
+        self.board = Board(handycap=[],max_moves=500,komi=5.5)
         game_active = True
 
         if is_player_one_black == True:

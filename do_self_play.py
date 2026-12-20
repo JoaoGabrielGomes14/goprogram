@@ -6,17 +6,17 @@ import matplotlib.pyplot as plt
 
 player_one = CNN()
 player_one = load_state("cnn_10x128_long_run.pt",player_one)
-player_one = PlayerNoSearch(player_one,5)
+player_one = PlayerNoSearch(player_one,2)
 
 
-player_two = load_state("cnn_10x128_long_run_50000.pt")
-player_two = PlayerNoSearch(player_two,5)
+player_two = load_state("cnn_10x128_long_run_20000.pt")
+player_two = PlayerNoSearch(player_two,2)
 
 black_wins = 0
 white_wins = 0
 player_one_wins = 0
 player_two_wins = 0
-for i in range(100):
+for i in range(500):
     arena = Arena(player_one,player_two)
     if i%2==0:
         conditional = True
