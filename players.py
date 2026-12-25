@@ -2,7 +2,7 @@ from cnn import CNN
 from basic_position import BasicPosition
 from position_to_planes_full import convert_to_planes
 import torch
-
+from board import Board
 PASS = 361
 MY_EYES_PLANE = 2
 LEGAL_MOVES_PLANE = 4
@@ -15,7 +15,8 @@ class PlayerNoSearch():
         self.model.eval()
 
 
-    def inference(self,position:BasicPosition) -> int:
+    def inference(self,board:Board) -> int:
+        position = board.give_position()
         planes = convert_to_planes(position=position)
         planes_tensor = torch.from_numpy(planes).to("cuda")
 

@@ -16,6 +16,8 @@ class Board():
         self.turn = -1
         self.ko_point = NO_KO
         self.moves_played = 0
+        self.previous_positions = set()
+        self.position_repeated = False
         for move in handycap:
             row,collumn = self.convert_move_into_grid_form(move)
             self.board[row][collumn] = -1
@@ -29,6 +31,8 @@ class Board():
         new_board.turn = self.turn
         new_board.ko_point = self.ko_point
         new_board.moves_played = self.moves_played
+        new_board.previous_positions = self.previous_positions.copy()
+        new_board.position_repeated = self.position_repeated
         return new_board
 
 
@@ -78,8 +82,15 @@ class Board():
         self.turn = self.turn * -1
         self.moves_played += 1
 
+        position = (self.turn,self.board.tobytes())
+        if position in self.previous_positions:
+            self.position_repeated = True
+        self.previous_positions.add(position)
+
 
     def is_game_over(self) -> bool:
+        if self.position_repeated == True:
+            return True
         if self.history[-1] == PASS and self.history[-2] == PASS and self.moves_played >= 2:
             return True
         if self.moves_played >= self.max_moves:
