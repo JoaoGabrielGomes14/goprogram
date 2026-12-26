@@ -96,8 +96,17 @@ def play_many_games(model:CNN,amount_of_games:int,amount_moves_playable:int) -> 
 
     return finished_games
 
-
 if __name__ == "__main__":
+    print("Starting")
     model = load_state("cnn_10x128_long_run.pt",CNN())
-    games = play_many_games(model,amount_of_games=256,amount_moves_playable=5)
-    make_shards(games,Path("self_play_0000.npy"))
+    print("model defined")
+    shards_folder = Path("self_play_shards")
+    print("shards found")
+    shards_folder.mkdir(exist_ok=True)
+    print("there is a folder to put the shards")
+
+    for shard_number in range(200):
+       iorch.save(network.state_dict(),NEW_WEIGHTS)
+        games = play_many_games(model,amount_of_games=512,amount_moves_playable=5)
+        make_shards(games,shards_folder / f"self_play_{shard_number:04d}.npy")
+        print(f"shard {shard_number} done",flush=True)

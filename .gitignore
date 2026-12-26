@@ -99,3 +99,4 @@ __marimo__/
 .streamlit/secrets.toml
 training_data/
 epoche number : 
+self_play_shards
