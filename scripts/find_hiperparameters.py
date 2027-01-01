@@ -33,7 +33,7 @@ from go_engine.paths import ENCODED_FOLDER,ENCODED_TEST_FOLDER,WEIGHTS_FOLDER,CH
 torch.cuda.is_available()
 import time
 
-
+#this is so weird because it came from neovim plugin
 # %%
 BATCH_SIZE = 512
 BATCHES_TEST_SIZE = 1000000000000
@@ -48,7 +48,11 @@ shards_paths = sorted(SHARDS_PATH.rglob("*.npy"))
 torch.manual_seed(67)
 network = CNN().to("cuda")
 optimizer = torch.optim.Adam(params=network.parameters(),lr=LEARNING_RATE)
-scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer,factor=0.5,patience=5)
+total_positions = 0
+for shard_path in shards_paths:
+    total_positions += len(np.load(shard_path,mmap_mode="r"))
+total_batches = total_positions // BATCH_SIZE * AMOUNT_EPOCHES
+scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer,T_max=total_batches)
 network.train()
 
 # %%
