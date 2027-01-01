@@ -3,7 +3,7 @@
 #   jupytext:
 #     text_representation:
 #       extension: .py
-#       format_name: hydrogen
+#       format_name: hydrogentrain
 #       format_version: '1.3'
 #       jupytext_version: 1.19.8
 #   kernelspec:
@@ -105,7 +105,9 @@ for epoch in range(AMOUNT_EPOCHES):
             break
 
 torch.save(network.state_dict(),"cnn_10x128_long_run.pt")
-
+np.save("train_policy_loss.npy",policy_loss_list)
+np.save("train_value_loss.npy",value_loss_list)
+np.save("train_accuracy.npy",accuracy_list)
 # %%
 plt.plot(value_loss_list)
 #at this point its just random noise, will need more data!
