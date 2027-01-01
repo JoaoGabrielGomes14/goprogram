@@ -88,6 +88,9 @@ for epoch in range(AMOUNT_EPOCHES):
         optimizer.zero_grad()
         loss.backward()
         optimizer.step()
+        scheduler.step()
+        
+
 
         total_loss_list.append(loss.item())
         value_loss_list.append(value_loss.item())
@@ -100,9 +103,7 @@ for epoch in range(AMOUNT_EPOCHES):
         if batch_count % 10000 == 0:
             torch.save(network.state_dict(),CHECKPOINTS_FOLDER / f"cnn_10x128_long_run_{batch_count}.pt")
         batch_count += 1
-        if batch_count % 200 == 0:
-            average_loss = sum(total_loss_list[-200:]) / 200
-            scheduler.step(average_loss)
+        
         time_now = time.perf_counter()
         if (time_now-start_time > TRAINING_TIME):
             break
